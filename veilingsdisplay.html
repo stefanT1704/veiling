@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASC Leeuwlant steunt 'Move For Alice'</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --muted:#1a2230; --card:#0f1622; --text:#e8eef7; --sub:#9fb0c3; --accent:#61dafb; --good:#22c55e; --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; background:var(--bg); color:var(--text)}
+    .wrap{display:grid; grid-template-rows:auto 1fr auto; min-height:100%;}
+    header, footer{padding:16px 20px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));}
+    header{display:flex; align-items:center; gap:12px}
+    header h1{margin:0; font-size:18px; font-weight:600; letter-spacing:0.3px; color:var(--sub)}
+    .chip{border:1px solid #263248; background:#111827; color:var(--sub); padding:6px 10px; border-radius:999px; font-size:12px}
+    .container{display:grid; grid-template-columns:1fr 420px; gap:22px; padding:20px}
+    .card{background:var(--card); border:1px solid #1d283a; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.35)}
+    .display{display:grid; place-items:center; padding:24px; position:relative;}
+    .number{font-variant-numeric:tabular-nums; line-height:1; text-align:center; letter-spacing:1px; text-shadow:0 6px 30px rgba(0,0,0,0.5)}
+    .number.small{font-size:6vw}
+    .number.medium{font-size:10vw}
+    .number.large{font-size:16vw}
+    .lotname{font-size:4vw; font-weight:700; margin-bottom:20px; text-align:center; background:linear-gradient(90deg, red 0%, white 50%, red 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+    .unit{font-size:3.2vw; opacity:0.8}
+    .badge{display:none}
+    .controls{padding:16px}
+    .grid{display:grid; gap:10px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+    .row{display:flex; gap:10px; align-items:center}
+    .btn{appearance:none; border:none; border-radius:12px; padding:12px 14px; background:#111827; color:var(--text); border:1px solid #263248; cursor:pointer; font-weight:600; transition:transform .02s ease, filter .15s;
+      box-shadow:inset 0 -1px 0 rgba(255,255,255,0.04)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg, #18263a, #0f172a); border-color:#2b3b58}
+    .btn.good{border-color:#1f9d54}
+    .btn.bad{border-color:#b12a2a}
+    .btn.ghost{background:transparent}
+    .btn.full{width:100%}
+    .btn.sm{padding:8px 10px; font-size:12px}
+    .kbd{font-size:12px; opacity:0.7}
+    label{font-size:12px; color:var(--sub)}
+    input[type="number"], input[type="text"]{width:100%; padding:12px 12px; background:#0c1320; color:var(--text); border:1px solid #263248; border-radius:12px}
+    .seg{display:flex; background:#0c1320; border:1px solid #263248; border-radius:12px; overflow:hidden}
+    .seg input{display:none}
+    .seg label{flex:1; text-align:center; padding:10px 12px; cursor:pointer; color:var(--sub)}
+    .seg input:checked + label{background:#172033; color:var(--text)}
+    .muted{color:var(--sub)}
+    .hidden{display:none!important}
+    .title{font-size:14px; font-weight:600; color:var(--sub); margin-bottom:8px}
+    .ticker{position:absolute; bottom:12px; left:14px; right:14px; display:flex; gap:8px; align-items:center; opacity:0.9}
+    .ticker input{flex:1}
+    @media (max-width: 980px){
+      .container{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="chip" id="modeChip">Bediening</span>
+      <h1>ASC Leeuwlant steunt 'Move For Alice'</h1>
+      <span class="chip" title="Sneltoetsen: ↑ +1, ↓ -1, → +10, ← -10, F fullscreen">Sneltoetsen beschikbaar</span>
+    </header>
+
+    <main class="container">
+      <!-- DISPLAY -->
+      <section class="card display" id="displayCard">
+        <div class="lotname" id="lotDisplay">—</div>
+        <div class="number large" id="bigNumber">0</div>
+        <div class="ticker">
+          <input id="message" type="text" placeholder="Optioneel bericht onderaan (bijv. sponsor / korte mededeling)" />
+          <button class="btn sm" id="clearMsg">Wissen</button>
+        </div>
+      </section>
+
+      <!-- CONTROLS -->
+      <aside class="card controls" id="controls">
+        <div class="grid" style="gap:14px">
+          <div>
+            <div class="title">Huidig bedrag</div>
+            <div class="row">
+              <input type="number" id="amountInput" step="1" />
+              <button class="btn primary" id="setBtn">Zet</button>
+            </div>
+            <div class="grid cols-4" style="margin-top:10px">
+              <button class="btn" data-delta="-100">-100</button>
+              <button class="btn" data-delta="-10">-10</button>
+              <button class="btn" data-delta="-1">-1</button>
+              <button class="btn bad" id="resetBtn">Reset</button>
+              <button class="btn good" data-delta="+1">+1</button>
+              <button class="btn good" data-delta="+5">+5</button>
+              <button class="btn good" data-delta="+10">+10</button>
+              <button class="btn good" data-delta="+100">+100</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="title">Lot / kavel</div>
+            <div class="row">
+              <input type="text" id="lotInput" placeholder="Bijv. #12 — Fiets" />
+              <button class="btn" id="setLotBtn">Zet</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="title">Weergave opties</div>
+            <div class="seg" role="tablist">
+              <input type="radio" name="size" id="sizeS" value="small"><label for="sizeS">Klein</label>
+              <input type="radio" name="size" id="sizeM" value="medium" checked><label for="sizeM">Middel</label>
+              <input type="radio" name="size" id="sizeL" value="large"><label for="sizeL">Groot</label>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="fsBtn" title="F">Volledig scherm</button>
+              <button class="btn ghost" id="hideControlsBtn">Verberg bediening</button>
+            </div>
+            <p class="muted" style="margin-top:8px">Open deze pagina in een <b>tweede venster</b> met <code>?mode=display</code> in de URL voor een schone projectieweergave. Wijzigingen synchroniseren realtime.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <small class="muted">Tip: gebruik toets <b>F</b> voor fullscreen, pijltjes ↑ ↓ ← → om snel bij te sturen. Waarde wordt bewaard in deze browser en gesynchroniseerd tussen vensters.</small>
+    </footer>
+  </div>
+
+  <script>
+    // —— Helpers ——
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const fmt = (n) => new Intl.NumberFormat('nl-NL').format(n);
+
+    // —— State ——
+    const STATE_KEY = 'auctionStateV1';
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('auction') : null;
+    const state = loadState() || { amount: 0, lot: '', size: 'large', message: '' };
+
+    // —— Elements ——
+    const bigNumber = $('#bigNumber');
+    const amountInput = $('#amountInput');
+    const lotInput = $('#lotInput');
+    const lotDisplay = $('#lotDisplay');
+    const setBtn = $('#setBtn');
+    const resetBtn = $('#resetBtn');
+    const controls = $('#controls');
+    const modeChip = $('#modeChip');
+    const sizeRadios = [$('#sizeS'), $('#sizeM'), $('#sizeL')];
+    const fsBtn = $('#fsBtn');
+    const hideControlsBtn = $('#hideControlsBtn');
+    const messageInput = $('#message');
+    const clearMsgBtn = $('#clearMsg');
+
+    // —— Initialization ——
+    function applyState(){
+      bigNumber.textContent = fmt(state.amount);
+      bigNumber.className = `number ${state.size}`;
+      lotDisplay.textContent = state.lot || '—';
+      amountInput.value = state.amount;
+      lotInput.value = state.lot;
+      messageInput.value = state.message || '';
+      document.title = `ASC Leeuwlant steunt 'Move For Alice' — ${fmt(state.amount)}`;
+      saveState();
+    }
+
+    function saveState(){
+      try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+    }
+
+    function loadState(){
+      try{ return JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); }catch(e){ return null }
+    }
+
+    function broadcast(){
+      if(channel){ channel.postMessage(state); }
+    }
+
+    // Sync across tabs via BroadcastChannel and storage events
+    if(channel){
+      channel.onmessage = (ev)=>{ Object.assign(state, ev.data); applyState(); };
+    }
+    window.addEventListener('storage', (ev)=>{
+      if(ev.key === STATE_KEY && ev.newValue){ Object.assign(state, JSON.parse(ev.newValue)); applyState(); }
+    });
+
+    // URL params for display mode
+    const params = new URLSearchParams(location.search);
+    const isDisplay = params.get('mode') === 'display';
+    if(isDisplay){
+      controls.classList.add('hidden');
+      modeChip.textContent = 'Display';
+      // Automatisch fullscreen bij display-mode
+      toggleFullscreen();
+    }
+
+    // Set initial size radio
+    ({small:0, medium:1, large:2}[state.size] ?? 2);
+    if(state.size==='small') $('#sizeS').checked = true;
+    else if(state.size==='medium') $('#sizeM').checked = true;
+    else $('#sizeL').checked = true;
+
+    applyState();
+
+    // —— Events ——
+    setBtn.addEventListener('click', ()=>{ updateAmount(Number(amountInput.value||0)); });
+    resetBtn.addEventListener('click', ()=>{ updateAmount(0); });
+
+    document.querySelectorAll('[data-delta]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const delta = Number(btn.getAttribute('data-delta'));
+        updateAmount(state.amount + delta);
+      });
+    });
+
+    $('#setLotBtn').addEventListener('click', ()=>{ state.lot = lotInput.value.trim(); applyState(); broadcast(); });
+
+    sizeRadios.forEach(r=> r.addEventListener('change', ()=>{
+      if(r.checked){ state.size = r.value; applyState(); broadcast(); }
+    }));
+
+    fsBtn.addEventListener('click', toggleFullscreen);
+    hideControlsBtn.addEventListener('click', ()=>{
+      if(!isDisplay){
+        const url = new URL(location.href);
+        url.searchParams.set('mode','display');
+        open(url.toString(), '_blank');
+      }
+    });
+
+    messageInput.addEventListener('input', ()=>{ state.message = messageInput.value; applyTicker(); saveState(); broadcast(); });
+    clearMsgBtn.addEventListener('click', ()=>{ state.message=''; applyTicker(); saveState(); broadcast(); });
+
+    function applyTicker(){
+      $('#message').value = state.message || '';
+    }
+
+    function updateAmount(val){
+      const clean = Number.isFinite(val) ? Math.max(0, Math.round(val)) : 0;
+      if(clean !== state.amount){
+        state.amount = clean;
+        pulse(bigNumber);
+        applyState();
+        broadcast();
+      }else{
+        applyState();
+      }
+    }
+
+    function pulse(el){
+      el.animate([
+        { transform:'scale(1)', filter:'brightness(1)' },
+        { transform:'scale(1.04)', filter:'brightness(1.2)' },
+        { transform:'scale(1)', filter:'brightness(1)' }
+      ], { duration:250, easing:'ease-out' });
+    }
+
+    function toggleFullscreen(){
+      if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+      else{ document.exitFullscreen?.(); }
+    }
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowUp'){ e.preventDefault(); updateAmount(state.amount+1); }
+      if(e.key==='ArrowDown'){ e.preventDefault(); updateAmount(state.amount-1); }
+      if(e.key==='ArrowRight'){ e.preventDefault(); updateAmount(state.amount+10); }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); updateAmount(state.amount-10); }
+      if(e.key.toLowerCase()==='f'){ toggleFullscreen(); }
+    });
+  </script>
+</body>
+</html>
